@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Walid KHANFOUR — Géomatique & Territoire</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e0f;
+    --surface: #111618;
+    --card: #161c1e;
+    --border: #1e2a2d;
+    --accent: #3dffa0;
+    --accent2: #00c8ff;
+    --accent3: #ff6b4a;
+    --text: #e8f0ef;
+    --muted: #6b8a88;
+    --serif: 'Playfair Display', Georgia, serif;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Outfit', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(10,14,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 8rem 3rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(61,255,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(61,255,160,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .hero-glow {
+    position: absolute;
+    top: 20%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(0,200,255,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-glow2 {
+    position: absolute;
+    bottom: 0;
+    left: -5%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(61,255,160,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .hero-tag {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .hero-tag::before {
+    content: '';
+    display: inline-block;
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    line-height: 1.0;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+  }
+
+  h1 .name-first {
+    display: block;
+    color: var(--text);
+  }
+
+  h1 .name-last {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(61,255,160,0.5);
+  }
+
+  .hero-subtitle {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 480px;
+    line-height: 1.7;
+    margin: 1.5rem 0 2.5rem;
+    font-weight: 300;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 2rem;
+    background: var(--accent);
+    color: #0a0e0f;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+
+  .btn-primary:hover {
+    background: #fff;
+    transform: translateY(-2px);
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 2rem;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+
+  .btn-outline:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    animation: bounce 2s infinite;
+  }
+
+  .hero-scroll::after {
+    content: '';
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(6px); }
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 6rem 3rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 3.5rem;
+  }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    opacity: 0.7;
+  }
+
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--text);
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border), transparent);
+  }
+
+  /* HERO SPLIT */
+  .hero-content-split {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .hero-left {
+    flex: 1;
+  }
+
+  .hero-photo-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    flex-shrink: 0;
+  }
+
+  .hero-photo-frame {
+    width: 240px;
+    height: 300px;
+    border: 2px solid rgba(61,255,160,0.3);
+    overflow: hidden;
+    position: relative;
+    background: var(--card);
+    box-shadow: 0 0 40px rgba(61,255,160,0.08), 8px 8px 0px rgba(61,255,160,0.12);
+  }
+
+  .hero-photo-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(61,255,160,0.1);
+    pointer-events: none;
+  }
+
+  .hero-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    filter: grayscale(15%) contrast(1.05);
+    display: block;
+  }
+
+  .hero-photo-placeholder {
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-align: center;
+  }
+
+  .hero-photo-placeholder span:first-child { font-size: 2rem; }
+
+  .hero-photo-loc {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* SIG SECTION */
+  .sig-layout {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .sig-quote-block {
+    position: sticky;
+    top: 6rem;
+  }
+
+  .sig-quote-mark {
+    font-family: var(--serif);
+    font-size: 6rem;
+    color: var(--accent);
+    line-height: 0.7;
+    opacity: 0.4;
+    margin-bottom: 1rem;
+  }
+
+  .sig-quote {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-style: italic;
+    color: var(--text);
+    line-height: 1.6;
+    border-left: 2px solid var(--accent);
+    padding-left: 1.2rem;
+    opacity: 0.9;
+  }
+
+  .sig-story {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .sig-step {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .sig-step-num {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    padding-top: 0.3rem;
+    opacity: 0.6;
+  }
+
+  .sig-step-content h3 {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    color: var(--text);
+    margin-bottom: 0.6rem;
+    font-weight: 400;
+  }
+
+  .sig-step-content p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.8;
+    font-weight: 300;
+  }
+
+  .sig-step-content strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* NAV update for sig */
+  
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .about-text p {
+    color: var(--muted);
+    line-height: 1.8;
+    font-size: 1rem;
+    margin-bottom: 1.2rem;
+    font-weight: 300;
+  }
+
+  .about-text strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .stat-box {
+    background: var(--card);
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: var(--serif);
+    font-size: 2.5rem;
+    color: var(--accent);
+    display: block;
+    font-style: italic;
+  }
+
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+    display: block;
+  }
+
+  /* SKILLS */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .skill-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .skill-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+
+  .skill-card:hover::before { transform: scaleX(1); }
+  .skill-card:hover {
+    border-color: rgba(61,255,160,0.3);
+    transform: translateY(-3px);
+  }
+
+  .skill-icon {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .skill-name {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .skill-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* PROJECTS */
+  .projects-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2rem 2.5rem;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 2rem;
+    align-items: center;
+    transition: all 0.3s;
+    text-decoration: none;
+  }
+
+  .project-card:hover {
+    border-color: rgba(61,255,160,0.3);
+    background: #1a2224;
+    transform: translateX(4px);
+  }
+
+  .project-num {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    opacity: 0.5;
+  }
+
+  .project-content {}
+
+  .project-cat {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .project-title {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+
+  .project-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .project-category-label {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--accent2);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .projects-list + .project-category-label {
+    margin-top: 3rem;
+  }
+
+  .project-arrow {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 1rem;
+    transition: all 0.3s;
+    flex-shrink: 0;
+  }
+
+  .project-card:hover .project-arrow {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(61,255,160,0.05);
+  }
+
+  /* TOOLS BAR */
+  .tools-section {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 3rem;
+  }
+
+  .tools-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 3rem;
+    flex-wrap: wrap;
+  }
+
+  .tools-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .tools-list {
+    display: flex;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .tool-item {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--text);
+    opacity: 0.6;
+    letter-spacing: 0.05em;
+    transition: opacity 0.3s, color 0.3s;
+    cursor: default;
+  }
+
+  .tool-item:hover {
+    opacity: 1;
+    color: var(--accent);
+  }
+
+  /* CONTACT */
+  .contact-section {
+    padding: 6rem 3rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .contact-big {
+    font-family: var(--serif);
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1.1;
+    font-style: italic;
+    color: var(--text);
+  }
+
+  .contact-big span {
+    color: var(--accent);
+  }
+
+  .contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .contact-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .contact-item-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .contact-item-value {
+    font-size: 1rem;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .contact-item-value a {
+    color: var(--text);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .contact-item-value a:hover { color: var(--accent); }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up {
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards;
+  }
+
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.4s; }
+  .delay-4 { animation-delay: 0.6s; }
+  .delay-5 { animation-delay: 0.8s; }
+
+  /* HIGHLIGHT LINE */
+  .highlight-line {
+    display: inline-block;
+    position: relative;
+  }
+
+  .highlight-line::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { padding: 7rem 1.5rem 4rem; }
+    .hero-content-split { grid-template-columns: 1fr; gap: 2rem; }
+    .hero-photo-wrap { order: -1; }
+    .hero-photo-frame { width: 140px; height: 180px; }
+    section { padding: 4rem 1.5rem; }
+    .about-grid, .skills-grid, .contact-section { grid-template-columns: 1fr; gap: 2rem; }
+    .sig-layout { grid-template-columns: 1fr; gap: 2rem; }
+    .sig-quote-block { position: static; }
+    .project-card { grid-template-columns: 1fr; }
+    .project-num { display: none; }
+    .tools-section { padding: 2rem 1.5rem; }
+    footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">WK // Géomatique</div>
+  <ul class="nav-links">
+    <li><a href="#about">Profil</a></li>
+    <li><a href="#sig">Pourquoi les SIG</a></li>
+    <li><a href="#skills">Compétences</a></li>
+    <li><a href="#projects">Projets</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-content hero-content-split">
+    <div class="hero-left">
+      <div class="hero-tag fade-up delay-1">Candidat Master en Géomatique</div>
+      <h1>
+        <span class="name-first fade-up delay-2">Walid</span>
+        <span class="name-last fade-up delay-3">KHANFOUR</span>
+      </h1>
+      <p class="hero-subtitle fade-up delay-4">
+        Passionné de cartographie, d'analyse spatiale et de modélisation 3D — 
+        je transforme les données territoriales en représentations significatives.
+      </p>
+      <div class="hero-cta fade-up delay-5">
+        <a href="#projects" class="btn-primary">Voir mes travaux →</a>
+        <a href="#contact" class="btn-outline">Me contacter</a>
+      </div>
+    </div>
+    <div class="hero-photo-wrap fade-up delay-3">
+      <div class="hero-photo-frame">
+        <img src="data:image/png;base64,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" alt="Walid KHANFOUR" class="hero-photo" id="heroPhoto" style="display:block"/>
+        <div class="hero-photo-placeholder" id="photoPlaceholder">
+          <span>📷</span>
+          <span>Photo à ajouter</span>
+        </div>
+      </div>
+      <div class="hero-photo-label">
+        <span class="hero-photo-loc">📍 Villepinte, Île-de-France</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">Scroll</div>
+</div>
+
+<!-- TOOLS MARQUEE -->
+<div class="tools-section">
+  <div class="tools-inner">
+    <span class="tools-label">Outils maîtrisés</span>
+    <div class="tools-list">
+      <span class="tool-item">QGIS</span>
+      <span class="tool-item">Python</span>
+      <span class="tool-item">Blender</span>
+      <span class="tool-item">Tinkercad</span>
+      <span class="tool-item">SolidWorks</span>
+      <span class="tool-item">Excel</span>
+      <span class="tool-item">Word</span>
+      <span class="tool-item">PowerPoint</span>
+      <span class="tool-item">Données spatiales</span>
+      <span class="tool-item">Modélisation 3D</span>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">À propos</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>
+        Mon parcours en géomatique a débuté par un <strong>projet de réaménagement d'un jardin pédagogique</strong> au collège Jean Jaurès — une expérience fondatrice qui m'a révélé le pouvoir des cartes et de la modélisation spatiale pour comprendre et transformer les territoires.
+      </p>
+      <p>
+        Aujourd'hui titulaire d'une <strong>Licence en Géographie et Aménagement</strong>, j'ai conduit de nombreux projets cartographiques en Île-de-France : études de la petite couronne, analyses de zones urbaines à Sevran-Beaudottes, cartographie de l'Université Paris Nord.
+      </p>
+      <p>
+        Ma formation pluridisciplinaire, alliant <strong>SIG, programmation et modélisation 3D</strong>, me permet d'aborder les problématiques territoriales avec une vision à la fois analytique et créative. Je souhaite désormais approfondir ces compétences dans le cadre d'un <span class="highlight-line">Master en Géomatique</span>.
+      </p>
+    </div>
+    <div class="about-stats">
+      <div class="stat-box">
+        <span class="stat-num">10+</span>
+        <span class="stat-label">Projets cartographiques</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">3</span>
+        <span class="stat-label">Outils de modélisation 3D</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">Île-de-France</span>
+        <span class="stat-label">Territoire d'étude principal</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">Lic.</span>
+        <span class="stat-label">Géographie & Aménagement</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POURQUOI LES SIG -->
+<section id="sig">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Pourquoi les SIG ?</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="sig-layout">
+    <div class="sig-quote-block">
+      <div class="sig-quote-mark">"</div>
+      <blockquote class="sig-quote">
+        Comprendre un territoire, c'est d'abord savoir le regarder. Les SIG m'ont appris à regarder autrement.
+      </blockquote>
+    </div>
+    <div class="sig-story">
+      <div class="sig-step">
+        <div class="sig-step-num">01</div>
+        <div class="sig-step-content">
+          <h3>Le déclic — 6ème, collège Jean Jaurès</h3>
+          <p>Tout a commencé par un projet de réaménagement d'un jardin pédagogique pour créer des habitats de grenouilles. Pour la première fois, j'ai fait de la <strong>modélisation 3D</strong> d'un espace réel et construit une maquette physique. J'ai découvert qu'on pouvait représenter, analyser et transformer un territoire grâce aux outils numériques.</p>
+        </div>
+      </div>
+      <div class="sig-step">
+        <div class="sig-step-num">02</div>
+        <div class="sig-step-content">
+          <h3>La révélation — Licence Géographie & Aménagement</h3>
+          <p>En licence, j'ai découvert <strong>QGIS</strong> et le monde des Systèmes d'Information Géographique. Cartographier les naissances en Île-de-France, analyser les dynamiques urbaines de Sevran-Beaudottes, modéliser des zones d'aménagement... chaque projet m'a confirmé que la géomatique était ma voie : celle qui allie rigueur scientifique, créativité visuelle et impact concret sur les territoires.</p>
+        </div>
+      </div>
+      <div class="sig-step">
+        <div class="sig-step-num">03</div>
+        <div class="sig-step-content">
+          <h3>L'ambition — Master en Géomatique</h3>
+          <p>Aujourd'hui, je veux aller plus loin. Maîtriser les <strong>données spatiales complexes</strong>, la télédétection, la programmation géospatiale et contribuer à des projets qui ont du sens : aménagement du territoire, urbanisme durable, gestion des risques environnementaux. Le Master en Géomatique est l'étape naturelle de ce parcours.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">Compétences</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-card">
+      <span class="skill-icon">🌍</span>
+      <div class="skill-name">SIG / QGIS</div>
+      <p class="skill-desc">Maîtrise complète de l'environnement QGIS pour l'analyse et la représentation de données géographiques sur des territoires réels.</p>
+      <div class="skill-tags">
+        <span class="tag">Requêtes spatiales</span>
+        <span class="tag">Géotraitements</span>
+        <span class="tag">Choroplèthes</span>
+        <span class="tag">Jointures attributaires</span>
+        <span class="tag">Chaînes de traitement</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">🖥</span>
+      <div class="skill-name">Modélisation 3D</div>
+      <p class="skill-desc">Conception de maquettes et paysages virtuels avec des outils professionnels. Du prototype rapide au rendu élaboré.</p>
+      <div class="skill-tags">
+        <span class="tag">Blender</span>
+        <span class="tag">Tinkercad</span>
+        <span class="tag">SolidWorks</span>
+        <span class="tag">Impression 3D</span>
+        <span class="tag">Rendu 3D</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">📊</span>
+      <div class="skill-name">Données & Analyse</div>
+      <p class="skill-desc">Manipulation de données spatiales, calculs statistiques, et production de visualisations cartographiques claires et rigoureuses.</p>
+      <div class="skill-tags">
+        <span class="tag">Python</span>
+        <span class="tag">Excel</span>
+        <span class="tag">Données spatiales</span>
+        <span class="tag">Statistiques</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">🗺</span>
+      <div class="skill-name">Cartographie thématique</div>
+      <p class="skill-desc">Réalisation de cartes d'occupation des sols, cartes démographiques et cartes d'analyse territoriale pour des projets d'aménagement concrets.</p>
+      <div class="skill-tags">
+        <span class="tag">Occupation des sols</span>
+        <span class="tag">Démographie</span>
+        <span class="tag">Aménagement urbain</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">🤖</span>
+      <div class="skill-name">Programmation & IoT</div>
+      <p class="skill-desc">Initiation à la programmation Python et développement de projets électroniques (feux tricolores, caméras radar) via Tinkercad et Arduino.</p>
+      <div class="skill-tags">
+        <span class="tag">Python</span>
+        <span class="tag">Blocs de programmation</span>
+        <span class="tag">Arduino / IoT</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">🚁</span>
+      <div class="skill-name">Drone & Terrain</div>
+      <p class="skill-desc">Expérience en programmation de drone et captation de données de terrain pour alimenter des modèles 3D et des analyses spatiales.</p>
+      <div class="skill-tags">
+        <span class="tag">Programmation drone</span>
+        <span class="tag">Collecte terrain</span>
+        <span class="tag">Photogrammétrie</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2 class="section-title">Projets & Travaux</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- CATÉGORIE 1 -->
+  <div class="project-category-label">🌱 Projet fondateur</div>
+  <div class="projects-list">
+    <a class="project-card" href="https://youtu.be/RdlrW7-OuW4?si=d9RigEngGblJD9jm" target="_blank">
+      <span class="project-num">P01</span>
+      <div class="project-content">
+        <div class="project-cat">Collège Jean Jaurès · Vidéo YouTube</div>
+        <div class="project-title">Jardin pédagogique — Naissance d'une vocation SIG</div>
+        <p class="project-desc">Réaménagement d'un jardin pour créer des habitats de grenouilles. Modélisation 3D du site et réalisation d'une maquette physique. Projet déclencheur de ma passion pour la géomatique.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+  </div>
+
+  <!-- CATÉGORIE 2 -->
+  <div class="project-category-label">🗺 Cartes réalisées en Licence — Géographie & Aménagement</div>
+  <div class="projects-list">
+
+    <a class="project-card" href="https://drive.google.com/file/d/1lyJG1W9dnUKUtIu2cxr0UffxLKLlBd-l/view?usp=drive_link" target="_blank">
+      <span class="project-num">P02</span>
+      <div class="project-content">
+        <div class="project-cat">Cartographie thématique · QGIS</div>
+        <div class="project-title">Carte de naissances des départements d'Île-de-France (2019)</div>
+        <p class="project-desc">Carte choroplèthe représentant les naissances par département en Île-de-France pour l'année 2019. Analyse statistique et mise en page cartographique sous QGIS.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+
+    <a class="project-card" href="https://drive.google.com/file/d/18jDM-xJa9cXFN_0V63MSQwrFNHuhr1BS/view?usp=drive_link" target="_blank">
+      <span class="project-num">P03</span>
+      <div class="project-content">
+        <div class="project-cat">Cartographie · Petite Couronne</div>
+        <div class="project-title">Cartes d'Île-de-France et de la Petite Couronne</div>
+        <p class="project-desc">Ensemble de cartes thématiques couvrant l'Île-de-France et la Petite Couronne. Représentation de données territoriales variées avec différentes techniques de symbolisation cartographique.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+
+    <a class="project-card" href="https://drive.google.com/file/d/1MNMR3VvaoABsGdN0hKuhUCEah0kj-auf/view?usp=drive_link" target="_blank">
+      <span class="project-num">P04</span>
+      <div class="project-content">
+        <div class="project-cat">SIG · Université Paris Nord</div>
+        <div class="project-title">Carte choroplèthe des étudiants de l'USPN 13 en Île-de-France</div>
+        <p class="project-desc">Analyse de la répartition géographique des étudiants de l'Université Sorbonne Paris Nord 13 en Île-de-France. Jointures attributaires et visualisation choroplèthe sous QGIS.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+
+    <a class="project-card" href="https://drive.google.com/file/d/1_ervogtA6rZqyxzJdTeanmwPadTn7CYU/view?usp=drive_link" target="_blank">
+      <span class="project-num">P05</span>
+      <div class="project-content">
+        <div class="project-cat">Projets de groupe · Cartographie</div>
+        <div class="project-title">Cartes réalisées pour différents projets de groupe</div>
+        <p class="project-desc">Productions cartographiques collectives dans le cadre de travaux de groupe en Licence. Diversité des sujets et des approches méthodologiques.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+
+    <a class="project-card" href="https://drive.google.com/file/d/19kmVJXotsihAOO2Ox6gmGe2TZx0xj794/view?usp=sharing" target="_blank">
+      <span class="project-num">P06</span>
+      <div class="project-content">
+        <div class="project-cat">Projet tutoré · Aménagement urbain</div>
+        <div class="project-title">Cartes du projet Sevran-Beaudottes</div>
+        <p class="project-desc">Cartes thématiques produites dans le cadre du projet de requalification de Sevran-Beaudottes. Analyse spatiale et représentation des dynamiques territoriales.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+
+    <a class="project-card" href="https://drive.google.com/file/d/1P8J60mSpkOFJ8JHmcp736pwR1jtBOurP/view?usp=sharing" target="_blank">
+      <span class="project-num">P07</span>
+      <div class="project-content">
+        <div class="project-cat">Analyse spatiale · Exercice SIG</div>
+        <div class="project-title">Exercice SIG — Analyse géospatiale</div>
+        <p class="project-desc">Exercice complet d'analyse géospatiale sous QGIS : requêtes attributaires, géotraitements et production cartographique finale.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+
+    <a class="project-card" href="https://drive.google.com/file/d/1TDdAmMAAMQD7Wvwfo7iiinZPCPOAxOlL/view?usp=sharing" target="_blank">
+      <span class="project-num">P08</span>
+      <div class="project-content">
+        <div class="project-cat">Analyse spatiale · Méthodologie SIG</div>
+        <div class="project-title">Chaîne de traitement de l'exercice SIG</div>
+        <p class="project-desc">Modélisation et documentation de la chaîne de traitement géospatial complète : enchaînement des géotraitements, automatisation et reproductibilité de l'analyse.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+
+  </div>
+
+  <!-- CATÉGORIE 3 -->
+  <div class="project-category-label">🏙 Projets tutorés — Licence Géographie & Aménagement</div>
+  <div class="projects-list">
+
+    <a class="project-card" href="https://drive.google.com/file/d/1yJW-iAIQFLvBHcYSOottyojHGrNnlyMd/view?usp=sharing" target="_blank">
+      <span class="project-num">P09</span>
+      <div class="project-content">
+        <div class="project-cat">Dossier SIG · Projet académique</div>
+        <div class="project-title">Projet Dossier SIG</div>
+        <p class="project-desc">Dossier SIG complet réalisé en Licence : problématique territoriale, choix des données, traitements géospatiaux et production d'une cartographie analytique structurée.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+
+    <a class="project-card" href="https://drive.google.com/file/d/14Z1tWgvqc8DGtCOGcZilUFP0CQNlnX-8/view?usp=drive_link" target="_blank">
+      <span class="project-num">P10</span>
+      <div class="project-content">
+        <div class="project-cat">Projet tutoré · Aménagement urbain</div>
+        <div class="project-title">Requalification du pôle de Sevran-Beaudottes (Dossier)</div>
+        <p class="project-desc">Dossier d'analyse et de diagnostic territorial pour la requalification du pôle de Sevran-Beaudottes. Cartographie, données spatiales et propositions d'aménagement.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+
+    <a class="project-card" href="https://drive.google.com/file/d/1k59mpg9gxg-gwla_e8JQOhIoSkN6vUX6/view?usp=sharing" target="_blank">
+      <span class="project-num">P11</span>
+      <div class="project-content">
+        <div class="project-cat">Projet tutoré · Aménagement urbain</div>
+        <div class="project-title">Requalification du pôle de Sevran-Beaudottes (Annexes)</div>
+        <p class="project-desc">Documents complémentaires et annexes cartographiques du projet de Sevran-Beaudottes. Approfondissement des analyses spatiales et données de terrain.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+
+    <a class="project-card" href="https://youtu.be/E0cl2VrQrYs?si=zj02FXrhQ4C53EoL" target="_blank">
+      <span class="project-num">P12</span>
+      <div class="project-content">
+        <div class="project-cat">Projet tutoré · Vidéo YouTube</div>
+        <div class="project-title">Requalification du pôle de Sevran-Beaudottes (Vidéo)</div>
+        <p class="project-desc">Présentation vidéo du projet de requalification urbaine de Sevran-Beaudottes : contexte territorial, enjeux et propositions d'aménagement illustrées.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+
+    <a class="project-card" href="https://drive.google.com/file/d/18wLIWVWI0hOsSZBlBf_3_Gvnq6f-ULTW/view?usp=sharing" target="_blank">
+      <span class="project-num">P13</span>
+      <div class="project-content">
+        <div class="project-cat">Projet tutoré · Urbanisme</div>
+        <div class="project-title">Zone des Tartres — Étude territoriale</div>
+        <p class="project-desc">Analyse et cartographie de la zone des Tartres. Production d'un dossier cartographique intégrant données spatiales et recommandations d'aménagement.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+
+    <a class="project-card" href="https://drive.google.com/file/d/1sc-b5tGVeqSY_YuwdJrTx9tg_v-9cEZh/view?usp=sharing" target="_blank">
+      <span class="project-num">P14</span>
+      <div class="project-content">
+        <div class="project-cat">Projet tutoré · Mobilités</div>
+        <div class="project-title">Gare Vert de Maison — Étude territoriale</div>
+        <p class="project-desc">Étude territoriale axée sur la mobilité et l'accessibilité autour de la Gare Vert de Maison. Cartographie des flux et analyse spatiale des usages.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+
+  </div>
+
+  <!-- CATÉGORIE 4 -->
+  <div class="project-category-label">⚙️ Projets personnels — Programmation & Modélisation 3D</div>
+  <div class="projects-list">
+
+    <a class="project-card" href="https://drive.google.com/file/d/1yF-KJcAWmV9SipS26xqLd7dUMAmnQbT_/view?usp=sharing" target="_blank">
+      <span class="project-num">P15</span>
+      <div class="project-content">
+        <div class="project-cat">Modélisation 3D · Villetaneuse</div>
+        <div class="project-title">Carte 2D & 3D de Villetaneuse — Campus et alentours</div>
+        <p class="project-desc">Modélisation cartographique en 2D et 3D du campus universitaire de Villetaneuse et de son environnement urbain. Projet personnel combinant SIG et modélisation tridimensionnelle.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+
+    <a class="project-card" href="https://www.tinkercad.com/things/5QUORGItfwQ-camera-radar-de-recul" target="_blank">
+      <span class="project-num">P16</span>
+      <div class="project-content">
+        <div class="project-cat">IoT · Tinkercad</div>
+        <div class="project-title">Caméra radar de recul</div>
+        <p class="project-desc">Conception et programmation d'une caméra radar de recul sur Tinkercad. Utilisation de la programmation Python et par blocs pour simuler le système.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+
+    <a class="project-card" href="https://www.tinkercad.com/things/hEsFugmI2sy-feu-tricolore-personne-malvoyantes" target="_blank">
+      <span class="project-num">P17</span>
+      <div class="project-content">
+        <div class="project-cat">IoT · Accessibilité</div>
+        <div class="project-title">Feu tricolore pour personnes malvoyantes</div>
+        <p class="project-desc">Projet de programmation Tinkercad : feu tricolore adapté aux personnes malvoyantes, intégrant des signaux lumineux et sonores pour améliorer l'accessibilité.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+
+    <a class="project-card" href="https://www.tinkercad.com/things/hWJHSZu4tAC-led-trois-feu-clignotants" target="_blank">
+      <span class="project-num">P18</span>
+      <div class="project-content">
+        <div class="project-cat">IoT · Électronique</div>
+        <div class="project-title">Système de trois feux clignotants (LED)</div>
+        <p class="project-desc">Programmation d'un système de feux tricolores à LED clignotants sur Tinkercad. Initiation à l'électronique et à la programmation embarquée.</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+
+  </div>
+
+</section>
+
+<!-- CONTACT -->
+<div id="contact" class="contact-section">
+  <div class="contact-big">
+    Construisons <span>ensemble</span> des territoires mieux compris.
+  </div>
+  <div class="contact-info">
+    <div class="contact-item">
+      <span class="contact-item-label">Email</span>
+      <span class="contact-item-value"><a href="mailto:walidvlp93@gmail.com">walidvlp93@gmail.com</a></span>
+    </div>
+    <div class="contact-item">
+      <span class="contact-item-label">Téléphone</span>
+      <span class="contact-item-value"><a href="tel:+33782523324">07 82 52 33 24</a></span>
+    </div>
+    <div class="contact-item">
+      <span class="contact-item-label">Localisation</span>
+      <span class="contact-item-value">Villepinte, Île-de-France</span>
+    </div>
+    <div class="contact-item">
+      <span class="contact-item-label">Objectif</span>
+      <span class="contact-item-value">Master en Géomatique — 2025/2026</span>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2025 Walid KHANFOUR</span>
+  <span>Géomatique · Cartographie · Territoire</span>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // Scroll reveal animation
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 }
